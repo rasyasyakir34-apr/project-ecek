@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Verifikasi Bansos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            color: white;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin-bottom: 5px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .badge-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .badge-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .action-btn {
+            padding: 8px 15px;
+            margin: 0 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-approve {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-approve:hover {
+            background: #218838;
+        }
+
+        .btn-reject {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-reject:hover {
+            background: #c82333;
+        }
+
+        .btn-delete {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #5a6268;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+        }
+
+        .empty-state img {
+            width: 200px;
+            opacity: 0.5;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+        }
+
+        .refresh-btn {
+            padding: 10px 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .refresh-btn:hover {
+            background: #218838;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #667eea;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👨‍💼 Admin Panel</h1>
+            <p>Verifikasi & Kelola Data Penerima Bansos</p>
+        </div>
+
+        <div class="content">
+            <!-- Statistik -->
+            <div class="stats">
+                <div class="stat-card">
+                    <h3 id="total-all">0</h3>
+                    <p>Total Pendaftar</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="total-pending">0</h3>
+                    <p>Menunggu Verifikasi</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="total-approved">0</h3>
+                    <p>Terdaftar</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="total-rejected">0</h3>
+                    <p>Ditolak</p>
+                </div>
+            </div>
+
+            <!-- Tombol Refresh -->
+            <button class="refresh-btn" onclick="loadData()">🔄 Refresh Data</button>
+
+            <!-- Filter -->
+            <div class="filter-tabs">
+                <button class="filter-btn active" onclick="filterData('all')">Semua Data</button>
+                <button class="filter-btn" onclick="filterData('Menunggu Verifikasi')">⏳ Menunggu Verifikasi</button>
+                <button class="filter-btn" onclick="filterData('Terdaftar')">✅ Terdaftar</button>
+                <button class="filter-btn" onclick="filterData('Ditolak')">❌ Ditolak</button>
+            </div>
+
+            <!-- Tabel Data -->
+            <div id="loading" class="loading" style="display: none;">
+                ⏳ Loading data...
+            </div>
+
+            <div class="table-container">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>NIK</th>
+                            <th>Nama</th>
+                            <th>Alamat</th>
+                            <th>No. HP</th>
+                            <th>Status</th>
+                            <th>Tanggal Daftar</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Data akan dimuat di sini -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <h3>📭 Tidak ada data</h3>
+                <p>Belum ada pendaftar untuk kategori ini</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allData = [];
+        let currentFilter = 'all';
+
+        // Load data saat halaman dibuka
+        window.onload = function() {
+            loadData();
+        };
+
+        // Fungsi load data dari server
+        async function loadData() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('dataTable').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+
+            try {
+                const response = await fetch('http://localhost:5000/api/semua-bansos');
+                const result = await response.json();
+
+                if (result.success) {
+                    allData = result.data;
+                    updateStats();
+                    filterData(currentFilter);
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Gagal memuat data dari server');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        // Update statistik
+        function updateStats() {
+            document.getElementById('total-all').textContent = allData.length;
+            document.getElementById('total-pending').textContent = 
+                allData.filter(d => d.status === 'Menunggu Verifikasi').length;
+            document.getElementById('total-approved').textContent = 
+                allData.filter(d => d.status === 'Terdaftar').length;
+            document.getElementById('total-rejected').textContent = 
+                allData.filter(d => d.status === 'Ditolak').length;
+        }
+
+        // Filter data
+        function filterData(status) {
+            currentFilter = status;
+
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Filter data
+            let filteredData = status === 'all' 
+                ? allData 
+                : allData.filter(d => d.status === status);
+
+            renderTable(filteredData);
+        }
+
+        // Render tabel
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+            
+            if (data.length === 0) {
+                document.getElementById('dataTable').style.display = 'none';
+                document.getElementById('emptyState').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('dataTable').style.display = 'table';
+            document.getElementById('emptyState').style.display = 'none';
+
+            tbody.innerHTML = data.map((item, index) => {
+                let badgeClass = '';
+                if (item.status === 'Terdaftar') badgeClass = 'badge-success';
+                else if (item.status === 'Menunggu Verifikasi') badgeClass = 'badge-warning';
+                else badgeClass = 'badge-danger';
+
+                const date = new Date(item.tanggal_daftar).toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                return `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${item.nik}</td>
+                        <td>${item.nama}</td>
+                        <td>${item.alamat}</td>
+                        <td>${item.no_hp}</td>
+                        <td><span class="badge ${badgeClass}">${item.status}</span></td>
+                        <td>${date}</td>
+                        <td>
+                            ${item.status === 'Menunggu Verifikasi' ? `
+                                <button class="action-btn btn-approve" onclick="updateStatus('${item.nik}', 'Terdaftar')">
+                                    ✅ Terima
+                                </button>
+                                <button class="action-btn btn-reject" onclick="updateStatus('${item.nik}', 'Ditolak')">
+                                    ❌ Tolak
+                                </button>
+                            ` : `
+                                <button class="action-btn btn-delete" onclick="deleteData('${item.nik}')">
+                                    🗑️ Hapus
+                                </button>
+                            `}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Update status (Terima/Tolak)
+        async function updateStatus(nik, status) {
+            const confirmMsg = status === 'Terdaftar' 
+                ? 'Apakah yakin ingin MENERIMA pendaftar ini?' 
+                : 'Apakah yakin ingin MENOLAK pendaftar ini?';
+
+            if (!confirm(confirmMsg)) return;
+
+            try {
+                const response = await fetch('http://localhost:5000/api/update-status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nik, status })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(result.message);
+                    loadData(); // Reload data
+                } else {
+                    alert('Gagal update status: ' + result.message);
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Gagal terhubung ke server');
+            }
+        }
+
+        // Delete data
+        async function deleteData(nik) {
+            if (!confirm('Apakah yakin ingin MENGHAPUS data ini? Aksi ini tidak bisa dibatalkan!')) return;
+
+            try {
+                const response = await fetch('http://localhost:5000/api/hapus-data', {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nik })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(result.message);
+                    loadData(); // Reload data
+                } else {
+                    alert('Gagal menghapus data: ' + result.message);
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Gagal terhubung ke server');
+            }
+        }
+    </script>
+</body>
+</html>

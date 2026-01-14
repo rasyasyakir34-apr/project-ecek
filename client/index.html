@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Bansos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 30px auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            margin-bottom: 5px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            background: #e9ecef;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: #dee2e6;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 40px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+        }
+
+        button[type="submit"]:active {
+            transform: translateY(0);
+        }
+
+        .hasil {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            color: #856404;
+        }
+
+        .data-info {
+            margin-top: 15px;
+        }
+
+        .data-info p {
+            margin: 8px 0;
+            padding: 8px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 5px;
+        }
+
+        .data-info strong {
+            display: inline-block;
+            width: 150px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .badge-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .badge-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        small {
+            color: #666;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏠 Sistem Bansos Online</h1>
+            <p>Pengecekan & Pendaftaran Bantuan Sosial</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('cek')">🔍 Cek Status</button>
+            <button class="tab" onclick="switchTab('daftar')">📝 Daftar Baru</button>
+        </div>
+
+        <!-- TAB CEK BANSOS -->
+        <div id="tab-cek" class="tab-content active">
+            <h2 style="margin-bottom: 20px;">Cek Status Penerima Bansos</h2>
+            
+            <form id="formCek">
+                <div class="form-group">
+                    <label for="nik-cek">Nomor Induk Kependudukan (NIK)</label>
+                    <input 
+                        type="text" 
+                        id="nik-cek" 
+                        placeholder="Masukkan 16 digit NIK"
+                        required
+                        maxlength="16"
+                        pattern="[0-9]{16}"
+                    >
+                    <small>*NIK harus 16 digit angka</small>
+                </div>
+                
+                <button type="submit">🔍 Cek Status Sekarang</button>
+            </form>
+
+            <div id="hasil-cek" class="hasil"></div>
+        </div>
+
+        <!-- TAB DAFTAR BANSOS -->
+        <div id="tab-daftar" class="tab-content">
+            <h2 style="margin-bottom: 20px;">Pendaftaran Penerima Bansos Baru</h2>
+            
+            <form id="formDaftar">
+                <div class="form-group">
+                    <label for="nik-daftar">NIK (Nomor Induk Kependudukan) *</label>
+                    <input 
+                        type="text" 
+                        id="nik-daftar" 
+                        placeholder="16 digit NIK"
+                        required
+                        maxlength="16"
+                        pattern="[0-9]{16}"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="nama">Nama Lengkap *</label>
+                    <input 
+                        type="text" 
+                        id="nama" 
+                        placeholder="Nama sesuai KTP"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="alamat">Alamat Lengkap *</label>
+                    <textarea 
+                        id="alamat" 
+                        placeholder="Jalan, RT/RW, Kelurahan, Kecamatan, Kota"
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="no-hp">Nomor HP/WhatsApp *</label>
+                    <input 
+                        type="tel" 
+                        id="no-hp" 
+                        placeholder="08xxxxxxxxxx"
+                        required
+                        pattern="[0-9]{10,13}"
+                    >
+                    <small>*Nomor akan digunakan untuk konfirmasi</small>
+                </div>
+                
+                <button type="submit">📝 Daftar Sekarang</button>
+            </form>
+
+            <div id="hasil-daftar" class="hasil"></div>
+        </div>
+    </div>
+
+    <script>
+        // Switch Tab Function
+        function switchTab(tab) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // Show selected tab
+            if (tab === 'cek') {
+                document.getElementById('tab-cek').classList.add('active');
+                document.querySelectorAll('.tab')[0].classList.add('active');
+            } else {
+                document.getElementById('tab-daftar').classList.add('active');
+                document.querySelectorAll('.tab')[1].classList.add('active');
+            }
+        }
+
+        // ========== CEK BANSOS ==========
+        const formCek = document.getElementById('formCek');
+        const hasilCek = document.getElementById('hasil-cek');
+
+        formCek.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const nik = document.getElementById('nik-cek').value;
+
+            try {
+                const response = await fetch('http://localhost:5000/api/cek-bansos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nik })
+                });
+
+                const result = await response.json();
+                hasilCek.style.display = 'block';
+
+                if (result.success) {
+                    const data = result.data;
+                    let badgeClass = '';
+                    
+                    if (data.status === 'Terdaftar') badgeClass = 'badge-success';
+                    else if (data.status === 'Menunggu Verifikasi') badgeClass = 'badge-warning';
+                    else badgeClass = 'badge-danger';
+
+                    hasilCek.className = 'hasil success';
+                    hasilCek.innerHTML = `
+                        <h3>✅ ${result.message}</h3>
+                        <div class="data-info">
+                            <p><strong>NIK:</strong> ${data.nik}</p>
+                            <p><strong>Nama:</strong> ${data.nama}</p>
+                            <p><strong>Alamat:</strong> ${data.alamat}</p>
+                            <p><strong>No. HP:</strong> ${data.no_hp}</p>
+                            <p><strong>Status:</strong> <span class="badge ${badgeClass}">${data.status}</span></p>
+                            <p><strong>Jumlah Bantuan:</strong> ${data.jumlah}</p>
+                            <p><strong>Tanggal Daftar:</strong> ${new Date(data.tanggal_daftar).toLocaleDateString('id-ID')}</p>
+                        </div>
+                    `;
+                } else {
+                    hasilCek.className = 'hasil error';
+                    hasilCek.innerHTML = `<h3>❌ ${result.message}</h3>`;
+                }
+
+            } catch (error) {
+                hasilCek.style.display = 'block';
+                hasilCek.className = 'hasil error';
+                hasilCek.innerHTML = `<h3>❌ Error: Gagal terhubung ke server</h3>`;
+                console.error('Error:', error);
+            }
+        });
+
+        // ========== DAFTAR BANSOS ==========
+        const formDaftar = document.getElementById('formDaftar');
+        const hasilDaftar = document.getElementById('hasil-daftar');
+
+        formDaftar.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                nik: document.getElementById('nik-daftar').value,
+                nama: document.getElementById('nama').value,
+                alamat: document.getElementById('alamat').value,
+                no_hp: document.getElementById('no-hp').value
+            };
+
+            try {
+                const response = await fetch('http://localhost:5000/api/daftar-bansos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                hasilDaftar.style.display = 'block';
+
+                if (result.success) {
+                    hasilDaftar.className = 'hasil success';
+                    hasilDaftar.innerHTML = `
+                        <h3>✅ ${result.message}</h3>
+                        <p style="margin-top: 10px;">Data anda telah tersimpan dan sedang menunggu verifikasi dari admin. Anda akan dihubungi melalui nomor yang terdaftar.</p>
+                    `;
+                    formDaftar.reset(); // Clear form
+                } else {
+                    hasilDaftar.className = 'hasil error';
+                    hasilDaftar.innerHTML = `<h3>❌ ${result.message}</h3>`;
+                }
+
+            } catch (error) {
+                hasilDaftar.style.display = 'block';
+                hasilDaftar.className = 'hasil error';
+                hasilDaftar.innerHTML = `<h3>❌ Error: Gagal terhubung ke server</h3>`;
+                console.error('Error:', error);
+            }
+        });
+    </script>
+</body>
+</html>
